@@ -1,0 +1,57 @@
+# compiled output
+/dist
+/tmp
+/out-tsc
+*.tsbuildinfo
+
+# dependencies
+node_modules/
+.npm/
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.claude/
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Vitest
+/coverage
+/html
+.vitest/
+vitest.config.*.timestamp-*
+junit.xml
+test-results/
+
+# misc
+npm-debug.log*
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Generated assets
+/src/**/*.sch.xsl
+/src/**/*.sef.json
+/src/**/*.rules.json
+transpile.sef.json
+
+# Integration fixtures build output
+/integration_tests/**/dist
+/integration_tests/**/out-tsc
+/integration_tests/**/.angular
+/integration_tests/**/*.sch.xsl
+/integration_tests/**/*.sef.json
+/integration_tests/**/*.rules.json
+/integration_tests/**/*.generated.ts

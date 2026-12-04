@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    example-audit.xml — hand-written reference document for audit-tables.xsd.
+    Exercises every table shape (kv, grid, list) and the nested-instance
+    repetition pattern. Used as the fixture for audit-to-html.xsl.
+-->
+<audit:document xmlns:audit="urn:algoreg:audit:v1">
+
+    <audit:meta>
+        <audit:title>GIR Audit View — Example</audit:title>
+        <audit:source-doc>doc-gir.pdf §A1 (excerpt)</audit:source-doc>
+        <audit:source-schema>GLOBEXML_v1.0.xsd</audit:source-schema>
+    </audit:meta>
+
+    <!-- ============================================================ -->
+    <!--   SHAPE: kv   (vertical key/value, no <cols>)                 -->
+    <!--   Source: PDF §1.3.1 Ultimate Parent Entity                   -->
+    <!-- ============================================================ -->
+    <audit:section id="1.3.1" title="Ultimate Parent Entity">
+        <audit:table shape="kv">
+            <audit:row label="UPE Jurisdiction">
+                <audit:cell xpath="/GLOBE_OECD/GLOBEBody/GeneralSection/CorporateStructure/UPE/OtherUPE/ID/ResCountryCode">
+                    <audit:type>
+                        <audit:string minLength="2" maxLength="2" pattern="[A-Z]{2}"/>
+                    </audit:type>
+                    <audit:value>FR</audit:value>
+                </audit:cell>
+            </audit:row>
+            <audit:row label="Name of the UPE">
+                <audit:cell xpath="/GLOBE_OECD/GLOBEBody/GeneralSection/CorporateStructure/UPE/OtherUPE/ID/Name">
+                    <audit:type>
+                        <audit:string minLength="1" maxLength="200"/>
+                    </audit:type>
+                    <audit:value>ACME International</audit:value>
+                </audit:cell>
+            </audit:row>
+            <audit:row label="TIN of the UPE">
+                <audit:cell xpath="/GLOBE_OECD/GLOBEBody/GeneralSection/CorporateStructure/UPE/OtherUPE/ID/TIN">
+                    <audit:type>
+                        <audit:string maxLength="50"/>
+                    </audit:type>
+                    <audit:value>FR12345678901</audit:value>
+                </audit:cell>
+            </audit:row>
+            <audit:row label="Status for GloBE purposes">
+                <audit:cell xpath="/GLOBE_OECD/GLOBEBody/GeneralSection/CorporateStructure/UPE/OtherUPE/ID/GloBEStatus">
+                    <audit:type>
+                        <audit:enum>
+                            <audit:allowed value="GIR301"/>
+                            <audit:allowed value="GIR302"/>
+                            <audit:allowed value="GIR303"/>
+                            <audit:allowed value="GIR304"/>
+                        </audit:enum>
+                    </audit:type>
+                    <audit:value>GIR301</audit:value>
+                </audit:cell>
+            </audit:row>
+            <audit:row label="Amended Return">
+                <audit:cell xpath="/GLOBE_OECD/GLOBEBody/FilingInfo/AmendedReturn">
+                    <audit:type><audit:boolean/></audit:type>
+                    <audit:value>false</audit:value>
+                </audit:cell>
+            </audit:row>
+            <!-- List cell: groupType makes this a non-empty unique list of ISO codes -->
+            <audit:row label="Recipient Jurisdictions for Exchange of Information">
+                <audit:cell xpath="/GLOBE_OECD/GLOBEBody/GeneralSection/RecJurCode">
+                    <audit:type>
+                        <audit:string minLength="2" maxLength="2" pattern="[A-Z]{2}"/>
+                    </audit:type>
+                    <audit:groupType occurrence="unbounded" optional="false" unique="true"/>
+                    <audit:value>FR</audit:value>
+                    <audit:value>DE</audit:value>
+                    <audit:value>IT</audit:value>
+                    <audit:value>NL</audit:value>
+                </audit:cell>
+            </audit:row>
+            <!-- Optional cell: groupType permits absence of a value -->
+            <audit:row label="Art. 10.3.5 Jurisdiction (if any)">
+                <audit:cell xpath="/GLOBE_OECD/GLOBEBody/GeneralSection/CorporateStructure/UPE/OtherUPE/Art10_3_5">
+                    <audit:type>
+                        <audit:string minLength="2" maxLength="2" pattern="[A-Z]{2}"/>
+                    </audit:type>
+                    <audit:groupType occurrence="1" optional="true"/>
+                </audit:cell>
+            </audit:row>
+        </audit:table>
+    </audit:section>
+
+    <!-- ============================================================ -->
+    <!--   REPETITION via nested <instance>                            -->
+    <!--   Breadcrumb: 2 → France → Subgroup A → 2.1                   -->
+    <!--   Source: PDF §2 Jurisdictional safe harbours and exclusions  -->
+    <!-- ============================================================ -->
+    <audit:section id="2" title="Jurisdictional safe harbours and exclusions">
+        <audit:instance kind="jurisdiction" key="FR" label="France"
+                        source-xpath="/GLOBE_OECD/GLOBEBody/JurisdictionSection[Jurisdiction='FR']">
+            <audit:instance kind="subgroup" key="SG-A" label="Subgroup A"
+                            source-xpath="./Subgroup[TIN='SG-A']">
+
+                <audit:section id="2.1" title="Characteristics of the jurisdiction">
+                    <audit:table shape="kv">
+                        <audit:row label="Name of the jurisdiction">
+                            <audit:cell xpath="/GLOBE_OECD/GLOBEBody/JurisdictionSection[Jurisdiction='FR']/Jurisdiction">
+                                <audit:type>
+                                    <audit:string minLength="2" maxLength="2" pattern="[A-Z]{2}"/>
+                                </audit:type>
+                                <audit:value>FR</audit:value>
+                            </audit:cell>
+                        </audit:row>
+                        <audit:row label="Type of subgroup (if any)">
+                            <audit:cell xpath="/GLOBE_OECD/GLOBEBody/JurisdictionSection[Jurisdiction='FR']/Subgroup[TIN='SG-A']/TypeofSubGroup">
+                                <audit:type>
+                                    <audit:enum>
+                                        <audit:allowed value="GIR1601"/>
+                                        <audit:allowed value="GIR1602"/>
+                                        <audit:allowed value="GIR1603"/>
+                                    </audit:enum>
+                                </audit:type>
+                                <audit:value>GIR1602</audit:value>
+                            </audit:cell>
+                        </audit:row>
+                        <audit:row label="Existence of reportable differences">
+                            <audit:cell xpath="/GLOBE_OECD/GLOBEBody/JurisdictionSection[Jurisdiction='FR']/ReportableDifferences">
+                                <audit:type><audit:boolean/></audit:type>
+                                <audit:value>true</audit:value>
+                            </audit:cell>
+                        </audit:row>
+                    </audit:table>
+                </audit:section>
+
+                <!-- ======================================================== -->
+                <!--   SHAPE: grid   (fixed row labels × fixed column labels)  -->
+                <!--   Source: PDF §2.2.1.2.a — year pivot                     -->
+                <!--   Demonstrates <fixed> for "n.a." cells.                  -->
+                <!-- ======================================================== -->
+                <audit:section id="2.2.1.2.a" title="Simplified Calculation for Non-material Constituent Entities">
+                    <audit:table shape="grid">
+                        <audit:cols>
+                            <audit:col label="Total Revenue of all NMCEs in the jurisdiction"/>
+                            <audit:col label="Aggregate Simplified Tax of all NMCEs in the jurisdiction"/>
+                        </audit:cols>
+                        <audit:row label="Reporting Fiscal Year">
+                            <audit:cell xpath="…/NMCE/RFY/Revenue">
+                                <audit:type><audit:decimal min="0" precision="2"/></audit:type>
+                                <audit:value>1234567.89</audit:value>
+                            </audit:cell>
+                            <audit:cell xpath="…/NMCE/RFY/AggregateSimplifiedTax">
+                                <audit:type><audit:decimal min="0" precision="2"/></audit:type>
+                                <audit:value>185185.18</audit:value>
+                            </audit:cell>
+                        </audit:row>
+                        <audit:row label="1st preceding Fiscal Year (if applicable)">
+                            <audit:cell xpath="…/NMCE/RFY-1/Revenue">
+                                <audit:type><audit:decimal min="0" precision="2"/></audit:type>
+                                <audit:value>1100000.00</audit:value>
+                            </audit:cell>
+                            <audit:fixed>n.a.</audit:fixed>
+                        </audit:row>
+                        <audit:row label="2nd preceding Fiscal Year (if applicable)">
+                            <audit:cell xpath="…/NMCE/RFY-2/Revenue">
+                                <audit:type><audit:decimal min="0" precision="2"/></audit:type>
+                                <audit:value/>
+                            </audit:cell>
+                            <audit:fixed>n.a.</audit:fixed>
+                        </audit:row>
+                        <audit:row label="Average of the three Fiscal Years (if applicable)">
+                            <audit:cell xpath="…/NMCE/Average/Revenue">
+                                <audit:type><audit:decimal min="0" precision="2"/></audit:type>
+                                <audit:value/>
+                            </audit:cell>
+                            <audit:fixed>n.a.</audit:fixed>
+                        </audit:row>
+                    </audit:table>
+                </audit:section>
+
+            </audit:instance>
+        </audit:instance>
+    </audit:section>
+
+    <!-- ============================================================ -->
+    <!--   SHAPE: list   (fixed column headers, N data rows)           -->
+    <!--   Source: PDF §1.3.3 Changes in the corporate structure       -->
+    <!-- ============================================================ -->
+    <audit:section id="1.3.3" title="Changes in the corporate structure that occurred during the Reporting Fiscal Year">
+        <audit:table shape="list">
+            <audit:cols>
+                <audit:col label="Name of the Constituent Entity"/>
+                <audit:col label="TIN"/>
+                <audit:col label="Effective Date of the change"/>
+                <audit:col label="GloBE status before change"/>
+                <audit:col label="GloBE status after change"/>
+                <audit:col label="Ownership % before"/>
+                <audit:col label="Ownership % after"/>
+            </audit:cols>
+            <audit:row source-xpath="/GLOBE_OECD/GLOBEBody/GeneralSection/CorporateStructure/CE[1]/OwnershipChange[1]">
+                <audit:cell xpath="…/CE[1]/ID/Name">
+                    <audit:type><audit:string maxLength="200"/></audit:type>
+                    <audit:value>ACME France SAS</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/CE[1]/ID/TIN">
+                    <audit:type><audit:string maxLength="50"/></audit:type>
+                    <audit:value>FR98765432101</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/ChangeDate">
+                    <audit:type><audit:date/></audit:type>
+                    <audit:value>2024-06-30</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/PreGlobeStatus">
+                    <audit:type>
+                        <audit:enum>
+                            <audit:allowed value="GIR301"/>
+                            <audit:allowed value="GIR302"/>
+                            <audit:allowed value="GIR307"/>
+                        </audit:enum>
+                    </audit:type>
+                    <audit:value>GIR301</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/PostGlobeStatus">
+                    <audit:type>
+                        <audit:enum>
+                            <audit:allowed value="GIR301"/>
+                            <audit:allowed value="GIR302"/>
+                            <audit:allowed value="GIR307"/>
+                        </audit:enum>
+                    </audit:type>
+                    <audit:value>GIR307</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/PreOwnership/Percentage">
+                    <audit:type><audit:decimal min="0" max="100" precision="4"/></audit:type>
+                    <audit:value>100.0000</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/PostOwnership/Percentage">
+                    <audit:type><audit:decimal min="0" max="100" precision="4"/></audit:type>
+                    <audit:value>75.5000</audit:value>
+                </audit:cell>
+            </audit:row>
+            <audit:row source-xpath="/GLOBE_OECD/GLOBEBody/GeneralSection/CorporateStructure/CE[2]/OwnershipChange[1]">
+                <audit:cell xpath="…/CE[2]/ID/Name">
+                    <audit:type><audit:string maxLength="200"/></audit:type>
+                    <audit:value>ACME Deutschland GmbH</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/CE[2]/ID/TIN">
+                    <audit:type><audit:string maxLength="50"/></audit:type>
+                    <audit:value>DE123456789</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/ChangeDate">
+                    <audit:type><audit:date/></audit:type>
+                    <audit:value>2024-09-15</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/PreGlobeStatus">
+                    <audit:type>
+                        <audit:enum>
+                            <audit:allowed value="GIR301"/>
+                            <audit:allowed value="GIR302"/>
+                            <audit:allowed value="GIR307"/>
+                        </audit:enum>
+                    </audit:type>
+                    <audit:value>GIR302</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/PostGlobeStatus">
+                    <audit:type>
+                        <audit:enum>
+                            <audit:allowed value="GIR301"/>
+                            <audit:allowed value="GIR302"/>
+                            <audit:allowed value="GIR307"/>
+                        </audit:enum>
+                    </audit:type>
+                    <audit:value>GIR302</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/PreOwnership/Percentage">
+                    <audit:type><audit:decimal min="0" max="100" precision="4"/></audit:type>
+                    <audit:value>80.0000</audit:value>
+                </audit:cell>
+                <audit:cell xpath="…/OwnershipChange[1]/PostOwnership/Percentage">
+                    <audit:type><audit:decimal min="0" max="100" precision="4"/></audit:type>
+                    <audit:value>80.0000</audit:value>
+                </audit:cell>
+            </audit:row>
+        </audit:table>
+    </audit:section>
+
+</audit:document>

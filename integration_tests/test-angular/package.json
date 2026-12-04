@@ -1,0 +1,35 @@
+{
+    "name": "xml-core-test-angular",
+    "version": "0.0.0",
+    "scripts": {
+        "ng": "ng",
+        "start": "ng serve",
+        "build": "ng build",
+        "watch": "ng build --watch --configuration development",
+        "test": "ng test",
+        "test:ci": "ng test --watch=false"
+    },
+    "private": true,
+    "dependencies": {
+        "@algonomia/xml-core": "file:../..",
+        "@angular/common": "^22.2.1",
+        "@angular/compiler": "^22.2.1",
+        "@angular/core": "^22.2.1",
+        "@angular/forms": "^22.2.1",
+        "@angular/platform-browser": "^22.2.1",
+        "@angular/router": "^22.2.1",
+        "@fixture/alpha": "file:../fixture-pipelines/alpha",
+        "@fixture/beta": "file:../fixture-pipelines/beta",
+        "rxjs": "^7.8.2",
+        "tslib": "^2.8.1"
+    },
+    "devDependencies": {
+        "@angular/build": "^22.2.1",
+        "@angular/cli": "^22.2.1",
+        "@angular/compiler-cli": "^22.2.1",
+        "@vitest/browser-playwright": "^5.0.3",
+        "playwright": "^1.63.0",
+        "typescript": "~6.0.3",
+        "vitest": "^5.0.3"
+    }
+}

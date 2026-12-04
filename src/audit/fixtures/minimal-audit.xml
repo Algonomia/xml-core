@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Smallest audit document exercising each table shape, an instance, a fixed cell and every
+     xpath predicate form audit-tables.xsd accepts. Declaration-independent. -->
+<audit:document xmlns:audit="urn:algoreg:audit:v1">
+    <audit:meta>
+        <audit:title>Minimal audit</audit:title>
+        <audit:source-schema>any.xsd</audit:source-schema>
+    </audit:meta>
+    <audit:section id="1" title="Header">
+        <audit:table shape="kv">
+            <audit:row label="Country">
+                <audit:cell xpath="/Doc[1]/Header[1]/Country[1]">
+                    <audit:type><audit:string minLength="2" maxLength="2"/></audit:type>
+                    <audit:value>FR</audit:value>
+                </audit:cell>
+            </audit:row>
+        </audit:table>
+    </audit:section>
+    <audit:section id="2" title="Jurisdictions">
+        <audit:instance kind="jurisdiction" key="FR" label="France" source-xpath="/Doc[1]/Jurisdiction[@code='FR']">
+            <audit:table shape="grid">
+                <audit:cols><audit:col label="Item" rowKey="true"/><audit:col label="Amount"/></audit:cols>
+                <audit:row label="Revenue">
+                    <audit:fixed>Revenue</audit:fixed>
+                    <audit:cell xpath="/Doc[1]/Jurisdiction[@code='FR']/Revenue[1]">
+                        <audit:type><audit:decimal precision="2"/></audit:type>
+                        <audit:value>100.00</audit:value>
+                    </audit:cell>
+                </audit:row>
+            </audit:table>
+            <audit:table shape="list">
+                <audit:cols><audit:col label="Activity"/></audit:cols>
+                <audit:row source-xpath="/Doc[1]/Jurisdiction[@code='FR']/Activity[.='A1']">
+                    <audit:cell xpath="/Doc[1]/Jurisdiction[@code='FR']/Activity[.='A1']" presence="true">
+                        <audit:type><audit:boolean/></audit:type>
+                        <audit:groupType occurrence="unbounded" optional="true" unique="true"/>
+                        <audit:value>true</audit:value>
+                    </audit:cell>
+                </audit:row>
+            </audit:table>
+        </audit:instance>
+    </audit:section>
+</audit:document>

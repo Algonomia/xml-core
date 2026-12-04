@@ -1,0 +1,76 @@
+{
+  "name": "@algonomia/xml-core",
+  "version": "1.0.7",
+  "private": true,
+  "author": "Algonomia - Youssef BALMA",
+  "license": "AGPL-3.0-only",
+  "description": "Generic XML engines (XSD, Schematron, XSLT, sanity), the pipeline model and the audit format.",
+  "type": "module",
+  "main": "./dist/node/index.js",
+  "module": "./dist/node/index.js",
+  "types": "./dist/types/src/index.d.ts",
+  "sideEffects": false,
+  "bin": {
+    "xml-core": "build-tools/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/src/index.d.ts",
+      "browser": "./dist/browser/index.js",
+      "node": "./dist/node/index.js",
+      "default": "./dist/node/index.js"
+    },
+    "./browser": {
+      "types": "./dist/types/src/index.d.ts",
+      "default": "./dist/browser/index.js"
+    },
+    "./node": {
+      "types": "./dist/types/src/index.d.ts",
+      "default": "./dist/node/index.js"
+    },
+    "./testing": {
+      "types": "./dist/types/testing/index.d.ts",
+      "default": "./dist/test-helpers/index.js"
+    },
+    "./vitest": "./build-tools/bundle/vitest.mjs",
+    "./asset-types": {
+      "types": "./types/assets.d.ts"
+    },
+    "./webpack": "./build-tools/bundle/webpack.cjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build:transformers": "node build-tools/cli.mjs compile-stylesheets src",
+    "build:assets": "npm run build:transformers",
+    "build:types": "rm -rf dist/types && tsc -p tsconfig.types.json",
+    "build:_browser": "webpack-cli --config webpack.browser.cjs",
+    "build:_node": "webpack-cli --config webpack.node.cjs",
+    "build:_test-helpers": "webpack-cli --config webpack.test-helpers.cjs",
+    "build:browser": "sh build-tools/docker-dist.sh browser",
+    "build:node": "sh build-tools/docker-dist.sh node",
+    "build:test-helpers": "sh build-tools/docker-dist.sh test-helpers",
+    "build:all": "sh build-tools/docker-dist.sh all",
+    "build": "npm run build:assets && npm run build:types && npm run build:_browser && npm run build:_node && npm run build:_test-helpers",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build:assets && vitest run",
+    "audit:deps": "npm audit --production",
+    "check": "sh build-tools/docker-check.sh",
+    "test:integration": "sh integration_tests/run.sh"
+  },
+  "dependencies": {
+    "pako": "^3.0.1",
+    "tinyglobby": "^0.2.17",
+    "xmllint-wasm": "5.3.0",
+    "xslt3-he": "3.0.0-beta2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "saxonjs-he": "3.0.0-beta2",
+    "ts-loader": "^9.6.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.3",
+    "webpack": "^5.111.1",
+    "webpack-cli": "^7.2.3",
+    "webpack-merge": "^6.0.1"
+  }
+}

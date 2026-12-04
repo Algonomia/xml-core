@@ -1,0 +1,30 @@
+{
+    "name": "@fixture/beta",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "sideEffects": false,
+    "types": "./dist/types/src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/types/src/index.d.ts",
+            "browser": "./dist/browser/index.js",
+            "node": "./dist/node/index.js",
+            "default": "./dist/node/index.js"
+        }
+    },
+    "scripts": {
+        "build": "xml-core compile-schematrons && xml-core compile-stylesheets && tsc -p tsconfig.types.json && webpack-cli --config webpack.node.cjs && webpack-cli --config webpack.browser.cjs"
+    },
+    "dependencies": {
+        "@algonomia/xml-core": "file:../../.."
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.4",
+        "ts-loader": "^9.6.2",
+        "typescript": "~6.0.3",
+        "webpack": "^5.111.1",
+        "webpack-cli": "^7.2.3",
+        "webpack-merge": "^6.0.1"
+    }
+}

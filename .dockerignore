@@ -1,0 +1,22 @@
+# Build context: the repository root. Only what the checks and the dist build read is sent.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!tsconfig.json
+!tsconfig.types.json
+!webpack.browser.cjs
+!webpack.node.cjs
+!webpack.test-helpers.cjs
+!vitest.config.ts
+!build-tools/
+!saxonjs-dual/
+!types/
+!testing/
+!src/
+**/node_modules
+**/dist
+**/coverage
+src/**/*.sch.xsl
+src/**/*.sef.json
+src/**/*.rules.json

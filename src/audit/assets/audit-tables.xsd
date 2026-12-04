@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    audit-tables.xsd — schema for table-shaped audit projections of XML declarations.
+
+    An "audit document" is a tree of sections (with optional repetition via
+    <instance>) ending in tables. Tables render in three shapes (kv, grid, list).
+    Cells carry an xpath back to the source XML, a self-contained <type> describing
+    the expected primitive, and a <value>. The schema is intentionally independent
+    of any source-XML schema (e.g. GLOBEXML); validation of values against the
+    type metadata is a downstream concern.
+
+    Target namespace: urn:algoreg:audit:v1
+-->
+<xs:schema xmlns="urn:algoreg:audit:v1"
+           xmlns:audit="urn:algoreg:audit:v1"
+           xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:algoreg:audit:v1"
+           elementFormDefault="qualified"
+           attributeFormDefault="unqualified">
+
+    <!-- ============================================================ -->
+    <!--                         ROOT                                  -->
+    <!-- ============================================================ -->
+
+    <xs:element name="document">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="meta" type="Meta" minOccurs="0"/>
+                <xs:choice minOccurs="0" maxOccurs="unbounded">
+                    <xs:element name="section" type="Section"/>
+                </xs:choice>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:complexType name="Meta">
+        <xs:sequence>
+            <xs:element name="title"         type="xs:string" minOccurs="0"/>
+            <xs:element name="source-doc"    type="xs:string" minOccurs="0"/>
+            <xs:element name="source-schema" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- ============================================================ -->
+    <!--                  SECTION / INSTANCE TREE                      -->
+    <!-- ============================================================ -->
+    <!--
+        A <section> may contain:
+          - tables (leaf content)
+          - nested <section>s
+          - <instance>s (one per loop iteration on the source XML)
+
+        An <instance> contains the same children a section does (sections,
+        tables, nested instances). Instances introduce a breadcrumb segment
+        (e.g. "France", "Subgroup A") between the static section numbering.
+    -->
+
+    <xs:complexType name="Section">
+        <xs:sequence>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element name="section"  type="Section"/>
+                <xs:element name="instance" type="Instance"/>
+                <xs:element name="table"    type="Table"/>
+            </xs:choice>
+        </xs:sequence>
+        <xs:attribute name="id"    type="xs:string" use="required"/>
+        <xs:attribute name="title" type="xs:string" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="Instance">
+        <xs:sequence>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element name="section"  type="Section"/>
+                <xs:element name="instance" type="Instance"/>
+                <xs:element name="table"    type="Table"/>
+            </xs:choice>
+        </xs:sequence>
+        <!-- kind: discriminator ("jurisdiction", "subgroup", "ce", ...) -->
+        <xs:attribute name="kind"         type="xs:string" use="required"/>
+        <!-- key: stable identifier for the instance (e.g. ISO code, TIN) -->
+        <xs:attribute name="key"          type="xs:string" use="required"/>
+        <!-- label: human-readable label for the breadcrumb -->
+        <xs:attribute name="label"        type="xs:string" use="required"/>
+        <!-- source-xpath: where in the source XML this instance was selected from -->
+        <xs:attribute name="source-xpath" type="AbsoluteXPath"/>
+    </xs:complexType>
+
+    <!-- ============================================================ -->
+    <!--                          TABLE                                -->
+    <!-- ============================================================ -->
+
+    <xs:simpleType name="TableShape">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="kv"/>
+            <xs:enumeration value="grid"/>
+            <xs:enumeration value="list"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="LabelOrientation">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="horizontal"/>
+            <xs:enumeration value="vertical"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="Table">
+        <xs:sequence>
+            <!-- cols: required for grid and list, omitted for kv -->
+            <xs:element name="cols" minOccurs="0">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="col" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType>
+                                <xs:attribute name="label" type="xs:string" use="required"/>
+                                <xs:attribute name="rowKey" type="xs:boolean" default="false"/>
+                                <xs:attribute name="zone" type="xs:string"/>
+                                <!-- optional: the column is left out of an export when no row holds a value in it -->
+                                <xs:attribute name="optional" type="xs:boolean" default="false"/>
+                                <!-- key: names the column for a waivedBy of another column of the same table -->
+                                <xs:attribute name="key" type="xs:string"/>
+                                <!-- waivedBy: key of a boolean column; when every row answers true to it, the column is optional -->
+                                <xs:attribute name="waivedBy" type="xs:string"/>
+                                <!-- vertical: the label is written bottom to top in a narrow column, for a
+                                     column whose values are short, such as ticks -->
+                                <xs:attribute name="labelOrientation" type="LabelOrientation" default="horizontal"/>
+                            </xs:complexType>
+                        </xs:element>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="row" type="Row" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attribute name="shape" type="TableShape" use="required"/>
+        <!-- optional: title shown above the table when a single section hosts multiple tables -->
+        <xs:attribute name="title" type="xs:string"/>
+    </xs:complexType>
+
+    <xs:complexType name="Row">
+        <xs:sequence>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:element name="cell"  type="Cell"/>
+                <xs:element name="fixed" type="Fixed"/>
+            </xs:choice>
+        </xs:sequence>
+        <!-- label: row label (kv uses it as the key column; grid uses it as the row header; list ignores it) -->
+        <xs:attribute name="label" type="xs:string"/>
+        <!-- group: banner row, rendered as one cell spanning the table and titling the rows below it -->
+        <xs:attribute name="group" type="xs:string"/>
+        <!-- source-xpath: for list rows iterated from a node set, the xpath of this row's source node -->
+        <xs:attribute name="source-xpath" type="AbsoluteXPath"/>
+    </xs:complexType>
+
+    <!-- ============================================================ -->
+    <!--                          CELL                                 -->
+    <!-- ============================================================ -->
+
+    <!--
+        /Revenues[3], or /Revenues[@contextRef='c-FY-FR'] — the only address a flat format has for
+        an element it omits, an omitted one having no position — or /BizActivities[.='CBC501'], an
+        element of a repeated list addressed by its text.
+    -->
+    <xs:simpleType name="AbsoluteXPath">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="(/[A-Za-z0-9_.\-]+(\[[0-9]+\]|(\[@[A-Za-z_][A-Za-z0-9_.\-:]*='[^']*'\])+|\[\.='[^']*'\]))+"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- attribute: carried by the element beyond what xpath addresses it by, and written onto one
+         the cell has to create — an XBRL figure needs its unit and accuracy to be well-formed. -->
+    <xs:complexType name="CellAttribute">
+        <xs:attribute name="name"  type="xs:string" use="required"/>
+        <xs:attribute name="value" type="xs:string" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="Cell">
+        <xs:sequence>
+            <xs:element name="type"      type="Type"/>
+            <xs:element name="groupType" type="GroupType" minOccurs="0"/>
+            <xs:element name="attribute" type="CellAttribute" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="value"     type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attribute name="xpath" type="AbsoluteXPath"/>
+        <!-- derived: the values are read out of the element at xpath rather than being it — names
+             pulled from the rows of a text block. Violations still land on the cell; edits cannot. -->
+        <xs:attribute name="derived" type="xs:boolean" default="false"/>
+        <!-- presence: the cell answers whether the element at xpath exists, its type boolean and its
+             value true or false. Set, it creates the element, the text of the xpath predicate
+             [.='value'] being its text; cleared, it removes it. -->
+        <xs:attribute name="presence" type="xs:boolean" default="false"/>
+    </xs:complexType>
+
+    <!-- A fixed-display element. Not a cell; not interactive; not bound to xpath.
+         Used for forced labels like "n.a." that a form prints in lieu of data. -->
+    <xs:complexType name="Fixed">
+        <xs:simpleContent>
+            <xs:extension base="xs:string"/>
+        </xs:simpleContent>
+    </xs:complexType>
+
+    <!-- ============================================================ -->
+    <!--                    GROUP-TYPE SYSTEM                          -->
+    <!-- ============================================================ -->
+    <!--
+        <groupType> describes the cardinality and collection semantics of
+        a cell: how many values, whether emptiness is permitted, whether
+        values must be unique. It composes with <type> to form a complete
+        validity descriptor for the cell:
+
+          - <type> answers   : what shape does each value take?
+          - <groupType> answers: how many values, ordered/unique, may it be empty?
+
+        When <groupType> is omitted, the cell defaults to exactly one
+        required value (occurrence=1, optional=false). The audit XSD does
+        NOT enforce the values against these constraints — it only enforces
+        that the <groupType> descriptor is well-formed.
+
+        @separator names the mark the source format packs a list behind
+        inside one value. The cell keeps carrying the packed string; readers
+        lay it out one item per line instead of printing the mark.
+    -->
+
+    <xs:simpleType name="OccurrenceType">
+        <xs:union>
+            <xs:simpleType>
+                <xs:restriction base="xs:positiveInteger"/>
+            </xs:simpleType>
+            <xs:simpleType>
+                <xs:restriction base="xs:string">
+                    <xs:enumeration value="unbounded"/>
+                </xs:restriction>
+            </xs:simpleType>
+        </xs:union>
+    </xs:simpleType>
+
+    <xs:complexType name="GroupType">
+        <xs:attribute name="occurrence" type="OccurrenceType" default="1"/>
+        <xs:attribute name="optional"   type="xs:boolean"     default="false"/>
+        <xs:attribute name="unique"     type="xs:boolean"     default="false"/>
+        <xs:attribute name="separator"  type="xs:string"/>
+    </xs:complexType>
+
+    <!-- ============================================================ -->
+    <!--                      TYPE SYSTEM                              -->
+    <!-- ============================================================ -->
+    <!--
+        <type> wraps exactly one primitive descriptor. The descriptor carries
+        the constraints downstream tools may use to check a value. The audit
+        XSD itself does NOT enforce the value against these constraints —
+        it only enforces that the <type> descriptor is well-formed.
+    -->
+
+    <xs:complexType name="Type">
+        <xs:choice>
+            <xs:element name="string"   type="StringType"/>
+            <xs:element name="integer"  type="IntegerType"/>
+            <xs:element name="decimal"  type="DecimalType"/>
+            <xs:element name="enum"     type="EnumType"/>
+            <xs:element name="boolean"  type="BooleanType"/>
+            <xs:element name="date"     type="DateType"/>
+            <xs:element name="dateTime" type="DateTimeType"/>
+        </xs:choice>
+    </xs:complexType>
+
+    <xs:complexType name="StringType">
+        <xs:attribute name="minLength" type="xs:nonNegativeInteger"/>
+        <xs:attribute name="maxLength" type="xs:nonNegativeInteger"/>
+        <xs:attribute name="pattern"   type="xs:string"/>
+        <!-- multiline: the value is a text block whose line structure is part of it -->
+        <xs:attribute name="multiline" type="xs:boolean" default="false"/>
+    </xs:complexType>
+
+    <!-- unit: suffixed to the formatted value ("FTE", "%"). The measure a figure is counted in,
+         which the value itself does not carry. -->
+    <xs:complexType name="IntegerType">
+        <xs:attribute name="min"           type="xs:integer"/>
+        <xs:attribute name="max"           type="xs:integer"/>
+        <xs:attribute name="multiplicator" type="xs:decimal"/>
+        <xs:attribute name="unit"          type="xs:string"/>
+    </xs:complexType>
+
+    <xs:complexType name="DecimalType">
+        <xs:attribute name="min"           type="xs:decimal"/>
+        <xs:attribute name="max"           type="xs:decimal"/>
+        <xs:attribute name="precision"     type="xs:nonNegativeInteger"/>
+        <xs:attribute name="multiplicator" type="xs:decimal"/>
+        <xs:attribute name="unit"          type="xs:string"/>
+    </xs:complexType>
+
+    <xs:complexType name="EnumType">
+        <xs:sequence>
+            <xs:element name="allowed" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:attribute name="value" type="xs:string" use="required"/>
+                    <xs:attribute name="viewValue" type="xs:string" use="optional"/>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="BooleanType"/>
+    <xs:complexType name="DateType"/>
+    <xs:complexType name="DateTimeType"/>
+
+</xs:schema>
