@@ -147,6 +147,9 @@
         <xs:attribute name="label" type="xs:string"/>
         <!-- group: banner row, rendered as one cell spanning the table and titling the rows below it -->
         <xs:attribute name="group" type="xs:string"/>
+        <!-- highlighted: the row stands out as a total does, its first cell on the total colour and the
+             others in bold on the highlight colour, such as an aggregate of the rows above it -->
+        <xs:attribute name="highlighted" type="xs:boolean" default="false"/>
         <!-- source-xpath: for list rows iterated from a node set, the xpath of this row's source node -->
         <xs:attribute name="source-xpath" type="AbsoluteXPath"/>
     </xs:complexType>
